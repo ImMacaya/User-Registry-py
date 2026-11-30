@@ -295,3 +295,40 @@ def test_activate_normalizes_email():
     user = repo.get_by_email("macaya@example.com")
     assert user is not None
     assert user.is_active is True
+
+
+def test_list_users_returns_all_users():
+    # Arrange
+    repo = FakeUserRepository()
+    service = UserService(repo)
+
+    service.create_user(
+        name="Alan Turing", email="alan@example.com", password="SecurePass123!"
+    )
+
+    service.create_user(
+        name="Ada Lovelace", email="ada@example.com", password="SecurePass456!"
+    )
+
+    # Act
+    users = service.list_users()
+
+    # Assert
+    assert isinstance(users, list)
+    assert len(users) == 2
+
+    emails = {user.email for user in users}
+
+    assert emails == {"alan@example.com", "ada@example.com"}
+
+
+def test_list_users_returns_empty_list():
+    # Arrange
+    repo = FakeUserRepository()
+    service = UserService(repo)
+
+    # Act
+    users = service.list_users()
+
+    # Assert
+    assert users == []
