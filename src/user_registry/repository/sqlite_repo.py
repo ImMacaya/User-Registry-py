@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 
 from user_registry.config import DATA_DIR, DB_PATH, SCHEMA_PATH
 from user_registry.domain.models import User
@@ -15,12 +16,12 @@ class SQLiteUserRepository(IUserRepository):
         return sqlite3.connect(self.db_path)
 
     def _init_db(self) -> None:
-        with self._connect() as con:
+        with closing(self._connect()) as con, con:
             schema = SCHEMA_PATH.read_text(encoding="utf-8")
             con.executescript(schema)
 
     def create(self, user: User) -> None:
-        with self._connect() as con:
+        with closing(self._connect()) as con, con:
             con.execute(
                 """
                 INSERT INTO users (
@@ -42,7 +43,7 @@ class SQLiteUserRepository(IUserRepository):
             )
 
     def get_by_email(self, email: str) -> User | None:
-        with self._connect() as con:
+        with closing(self._connect()) as con, con:
             row = con.execute(
                 """
                 SELECT id, name, email, password_hash, password_salt, is_active, created_at, updated_at
@@ -67,7 +68,7 @@ class SQLiteUserRepository(IUserRepository):
             )
 
     def list_all(self) -> list[User]:
-        with self._connect() as con:
+        with closing(self._connect()) as con, con:
             rows = con.execute(
                 """
                 SELECT id, name, email, password_hash, password_salt, is_active, created_at, updated_at
@@ -91,7 +92,7 @@ class SQLiteUserRepository(IUserRepository):
             ]
 
     def update_name(self, email: str, new_name: str) -> None:
-        with self._connect() as con:
+        with closing(self._connect()) as con, con:
             con.execute(
                 """
                 UPDATE users
@@ -102,7 +103,7 @@ class SQLiteUserRepository(IUserRepository):
             )
 
     def set_active(self, email: str, is_active: bool) -> None:
-        with self._connect() as con:
+        with closing(self._connect()) as con, con:
             con.execute(
                 """
                 UPDATE users
